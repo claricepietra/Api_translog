@@ -87,4 +87,39 @@ class VeiculoController {
         return VeiculoController.tratarErro(res, erro);
     }
 }
+
+static async substituir(req, res){
+    try{
+        const id_veiculo = parseInt(req.params.id, 10);
+        const { cd_placa, nm_modelo, ds_categoria, vl_diaria_frete, qt_quilometragem } = req.body;
+
+        if(isNaN(id_veiculo) || id_veiculo <= 0){
+            return res.status(400).json(VeiculoView.erro("Parametro id_veiculo invalido na url", 400));
+        }
+
+        const diariaFrente = Number(vl_diaria_frete);
+        const quantidadeQuilometragem = parseInt(qt_quilometragem, 10);
+
+        if(!cd_placa || !nm_modelo || !ds_categoria || isNaN(diariaFrente) || diariaFrente <= 0 || isNaN(quantidadeQuilometragem) || quantidadeQuilometragem < 0){
+            return res.status(400).json(VeiculoView.erro("A atualização requer todos os campos preenchidos.", 400));
+        }
+
+        const linhasAfetadas = await VeiculoModel.substituirCompleto(id_veiculo, {
+            cd_placa: String(cd_placa).trim().toUpperCase(),
+            nm_modelo: String(nm_modelo).trim(),
+            ds_categoria: String(ds_categoria).trim(),
+            vl_diaria_frete: diariaFrente,
+            qt_quilometragem: quantidadeQuilometragem
+        });
+
+        if(linhasAfetadas === 0){
+            return res.status(404).json(VeiculoView.erro(`Registro ${id_veiculo} não encontrado no banco`, 404));
+        }
+
+        const registroAtualizado = await VeiculoModel.buscarPorId(id_veiculo);
+        return res.status(200).json(VeiculoView.sucesso("Registro substituido com sucesso.", registroAtualizado, 200));
+    }catch(erro){
+        return VeiculoController .tratarErro(res, erro);
+    }
+}
 }
