@@ -122,4 +122,22 @@ static async substituir(req, res){
         return VeiculoController .tratarErro(res, erro);
     }
 }
+static async atualizarKm(req, res) {
+try {
+const id_veiculo = parseInt(req.params.id, 10);
+const novaQuilometragem = parseInt(req.body.qt_quilometragem , 10);
+if (isNaN(novaQuilometragem) || novaQuilometragem < 0){
+return res.status(422) .json(VeiculoView.erro("Informe um valor válido", 422));
+}
+const linhasAfetadas = await VeiculoModel.atualizarEstoque
+(id_veiculo, novaQuilometragem);
+if (linhasAfetadas === 0) {
+return res.status(404).json(VeiculoView.erro("Registro não encontrado.", 404));
+}
+const registro = await VeiculoModel.buscarPorId(id_veiculo);
+return res.status(200).json(VeiculoView.sucesso("Estoque atualizado com sucesso", registro,200 ));
+} catch(erro){
+    return VeiculoController.tratarErro(res)
+}
+}
 }
