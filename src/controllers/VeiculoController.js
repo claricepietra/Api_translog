@@ -1,6 +1,5 @@
-const VeiculoView = require("../views/VeiculoView.js");
-const VeiculoModel = require("../models/VeiculoModel.js");
-
+const VeiculoView = require("../views/VeiculosView.js")
+const VeiculoModel = require("../models/VeiculoModel.js")
 class VeiculoController {
   static tratarErro(res, erro) {
     console.error("Erro em VeiculoController:", erro);
@@ -140,4 +139,20 @@ return res.status(200).json(VeiculoView.sucesso("Estoque atualizado com sucesso"
     return VeiculoController.tratarErro(res)
 }
 }
+static async deletar(req, res) {
+try {
+const id_veiculo = parseInt(req.params.id, 10);
+const linhasAfetadas = await VeiculoModel.deletarPorId
+(id_veiculo);
+
+if (linhasAfetadas === 0) {
+return res. status(404) .json(`VeiculoView.erro( Registro id_veiculo ${id_veiculo} não encontrado no banco.`);
 }
+return res.status(204).end();
+}catch(erro){
+    return VeiculoController.tratarErro(res, erro);
+}
+}
+}
+module.exports = VeiculoController;
+
