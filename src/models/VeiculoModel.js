@@ -92,6 +92,18 @@ class VeiculoModel {
 
         return resultado.affectedRows;
     }
+    //metodo estático, pode ser chamado direto na classe
+     static async deletarPorId(id_veiculo) {
+
+        const sql = `DELETE FROM tb_veiculos
+                     WHERE id_veiculo = ?`;
+
+        // Executa o delete no pool com execute
+        const [resultado] = await pool.execute(sql, [id_veiculo]);
+
+        // Retorna quantas linhas foram destruídas para o Controller decidir entre uns numeros
+        return resultado.affectedRows;
+    }
 }
 
 module.exports = VeiculoModel;
