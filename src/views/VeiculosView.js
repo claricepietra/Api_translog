@@ -7,4 +7,4 @@ class VeiculoView {
     }
   
     }
-    module.exports =  VeiculoView
+    module.exports =  VeiculoView;
