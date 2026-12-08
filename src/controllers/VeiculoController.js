@@ -1,6 +1,5 @@
-const VeiculoView = require("../views/VeiculoView.js");
-const VeiculoModel = require("../models/VeiculoModel.js");
-
+const VeiculoView = require("../views/VeiculosView.js")
+const VeiculoModel = require("../models/VeiculoModel.js")
 class VeiculoController {
   static tratarErro(res, erro) {
     console.error("Erro em VeiculoController:", erro);
@@ -54,4 +53,106 @@ class VeiculoController {
       return VeiculoController.tratarErro(res, erro);
     }
   }
+  
+
+
+    static async cadastrar(req, res){
+    try{
+        const { cd_placa, nm_modelo, ds_categoria } = req.body;
+        const valorDiariaFrete = req.body.vl_diaria_frete;
+        const quilometragem = req.body.qt_quilometragem;
+        if(!cd_placa || !nm_modelo || !ds_categoria){
+            return res.status(400).json(VeiculoView .erro("Os campos cd_sku, nm_produto, ds_categoria são obrigatorios", 400));
+        }
+
+        const vl_diaria_frete = Number(valorDiariaFrete);
+        const qt_quilometragem = quilometragem !== undefined ? parseInt(quilometragem, 10) : 0;
+
+        if(isNaN(vl_diaria_frete) || vl_diaria_frete <= 0 || isNaN(qt_quilometragem) || qt_quilometragem < 0){
+            return res.status(422).json(VeiculoView.erro("Erro 422: o vl_preco deve ser maior que zero e qt_estoque nao pode ser negativo.", 422));
+        }
+
+        const novoRegistro = await VeiculoModel.cadastrar({
+            cd_placa: String(cd_placa).trim().toUpperCase(),
+            nm_modelo: String(nm_modelo).trim(),
+            ds_categoria: String(ds_categoria).trim(),
+            vl_diaria_frete: vl_diaria_frete,
+            qt_quilometragem: qt_quilometragem
+        });
+
+        return res.status(201).json(VeiculoView.sucesso("Registro cadastrado com sucesso", novoRegistro, 201));
+    }catch(erro){
+    
+        return VeiculoController.tratarErro(res, erro);
+    }
 }
+
+static async substituir(req, res){
+    try{
+        const id_veiculo = parseInt(req.params.id, 10);
+        const { cd_placa, nm_modelo, ds_categoria, vl_diaria_frete, qt_quilometragem } = req.body;
+
+        if(isNaN(id_veiculo) || id_veiculo <= 0){
+            return res.status(400).json(VeiculoView.erro("Parametro id_veiculo invalido na url", 400));
+        }
+
+        const diariaFrente = Number(vl_diaria_frete);
+        const quantidadeQuilometragem = parseInt(qt_quilometragem, 10);
+
+        if(!cd_placa || !nm_modelo || !ds_categoria || isNaN(diariaFrente) || diariaFrente <= 0 || isNaN(quantidadeQuilometragem) || quantidadeQuilometragem < 0){
+            return res.status(400).json(VeiculoView.erro("A atualização requer todos os campos preenchidos.", 400));
+        }
+
+        const linhasAfetadas = await VeiculoModel.substituirCompleto(id_veiculo, {
+            cd_placa: String(cd_placa).trim().toUpperCase(),
+            nm_modelo: String(nm_modelo).trim(),
+            ds_categoria: String(ds_categoria).trim(),
+            vl_diaria_frete: diariaFrente,
+            qt_quilometragem: quantidadeQuilometragem
+        });
+
+        if(linhasAfetadas === 0){
+            return res.status(404).json(VeiculoView.erro(`Registro ${id_veiculo} não encontrado no banco`, 404));
+        }
+
+        const registroAtualizado = await VeiculoModel.buscarPorId(id_veiculo);
+        return res.status(200).json(VeiculoView.sucesso("Registro substituido com sucesso.", registroAtualizado, 200));
+    }catch(erro){
+        return VeiculoController .tratarErro(res, erro);
+    }
+}
+static async atualizarKm(req, res) {
+try {
+const id_veiculo = parseInt(req.params.id, 10);
+const novaQuilometragem = parseInt(req.body.qt_quilometragem , 10);
+if (isNaN(novaQuilometragem) || novaQuilometragem < 0){
+return res.status(422) .json(VeiculoView.erro("Informe um valor válido", 422));
+}
+const linhasAfetadas = await VeiculoModel.atualizarEstoque
+(id_veiculo, novaQuilometragem);
+if (linhasAfetadas === 0) {
+return res.status(404).json(VeiculoView.erro("Registro não encontrado.", 404));
+}
+const registro = await VeiculoModel.buscarPorId(id_veiculo);
+return res.status(200).json(VeiculoView.sucesso("Estoque atualizado com sucesso", registro,200 ));
+} catch(erro){
+    return VeiculoController.tratarErro(res)
+}
+}
+static async deletar(req, res) {
+try {
+const id_veiculo = parseInt(req.params.id, 10);
+const linhasAfetadas = await VeiculoModel.deletarPorId
+(id_veiculo);
+
+if (linhasAfetadas === 0) {
+return res. status(404) .json(`VeiculoView.erro( Registro id_veiculo ${id_veiculo} não encontrado no banco.`);
+}
+return res.status(204).end();
+}catch(erro){
+    return VeiculoController.tratarErro(res, erro);
+}
+}
+}
+module.exports = VeiculoController;
+
