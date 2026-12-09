@@ -1,32 +1,32 @@
-require('dotenv').config(); 
+require('dotenv').config();
 
 const express = require('express');
 const path = require('path');
 
-const verificarAccept = require('./src/middlewares/verificarAccept');
-const veiculoRoutes = require('./src/routes/veiculoRoutes');
-const VeiculoView = require('./src/views/VeiculoView');
+const { validarHeadersJson, verificarToken } = require('./src/middlewares/segurancaMiddlewere');
+const veiculoRoutes = require('./src/routes/VeiculoRoutes');
+const VeiculoView = require('./src/views/VeiculosView');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
-// Entrega da pasta estática (public/index.html, css/, js/)
 app.use(express.static(path.join(__dirname, 'public')));
-
-// Tradutor de JSON (body)
 app.use(express.json());
 
-// Middleware de segurança: só aceita clientes que aceitam application/json
-app.use('/api', verificarAccept);
-
-// Rotas sob o prefixo /api
+app.use('/api', validarHeadersJson, verificarToken);
 app.use('/api', veiculoRoutes);
 
-// Barreira final: rota inexistente devolve 404 em JSON
 app.use((req, res) => {
-  res.status(404).json(VeiculoView.formatarErro(404, 'Rota não encontrada.'));
+  res.status(404).json(VeiculoView.erro('Rota não encontrada.', 404));
 });
 
-app.listen(PORT, () => {
-  console.log(`Servidor rodando na porta ${PORT}`);
+app.use((err, req, res, next) => {
+  console.error(err);
+  const status = err.status || 500;
+  res.status(status).json(VeiculoView.erro('Erro ao processar a requisição.', status));
+});
+
+app.listen(PORT, (erro) => {
+  if (erro) return console.error('Erro ao iniciar:', erro.message);
+  console.log(`Servidor rodando em http://localhost:${PORT}`);
 });
